@@ -73,6 +73,17 @@ TTA (L2, -0.002) and a second architecture on the same labels (L3, -0.003).
    `submission.csv`. `notebooks/o1/recompute_o1.py` recomputes the blend from the
    kernel's per-arm outputs and must match exactly before anything is submitted.
 
+## Model
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.png">
+  <img alt="Model: slice windows, 2D backbone, slot tag, label attention, 12 scores" src="assets/architecture-light.png">
+</picture>
+
+DICOM files arrive in random order, so each slice is placed by where it was taken in the knee:
+
+![Code: the functions in src/preprocess.py that sort slices by position](assets/code.png)
+
 ## Layout
 
 ```
