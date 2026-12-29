@@ -84,6 +84,57 @@ DICOM files arrive in random order, so each slice is placed by where it was take
 
 ![Code: the functions in src/preprocess.py that sort slices by position](assets/code.png)
 
+<details>
+<summary>Show the code to copy</summary>
+
+Lines 246 to 286 of [`src/preprocess.py`](src/preprocess.py):
+
+```python
+def _sort_key_position(ds) -> float | None:
+    ipp = getattr(ds, "ImagePositionPatient", None)
+    iop = getattr(ds, "ImageOrientationPatient", None)
+    if ipp is None or iop is None or len(iop) != 6:
+        return None
+    row = np.asarray(iop[:3], dtype=float)
+    col = np.asarray(iop[3:], dtype=float)
+    normal = np.cross(row, col)
+    return float(np.dot(np.asarray(ipp, dtype=float), normal))
+
+
+def sort_series_files(paths: list[str], strict_geometry: bool = False) -> list[str]:
+    """Anatomical sort. Reads headers only (no pixels).
+
+    strict_geometry=False (v2/v3): position order is used only if EVERY file
+    has a position; one file missing it drops position ordering for the whole
+    series. strict_geometry=True (v4): sort key (pos is None, pos or 0.0,
+    inst, name) so positioned files keep position order and only the
+    positionless ones fall back to instance order, at the end."""
+    keyed = []
+    for p in paths:
+        pos, inst = None, 0
+        try:
+            ds = pydicom.dcmread(p, stop_before_pixels=True)
+            pos = _sort_key_position(ds)
+            if pos is None:
+                loc = getattr(ds, "SliceLocation", None)
+                pos = float(loc) if loc not in (None, "") else None
+            n = getattr(ds, "InstanceNumber", None)
+            inst = int(n) if n not in (None, "") else 0
+        except Exception:
+            pass  # unreadable header: keep the file, fall back to name order
+        keyed.append((p, pos, inst))
+    if strict_geometry:
+        keyed.sort(key=lambda k: (k[1] is None, k[1] or 0.0, k[2],
+                                  os.path.basename(k[0])))
+    elif all(k[1] is not None for k in keyed):
+        keyed.sort(key=lambda k: (k[1], k[2], os.path.basename(k[0])))
+    else:
+        keyed.sort(key=lambda k: (k[2], os.path.basename(k[0])))
+    return [k[0] for k in keyed]
+```
+
+</details>
+
 ## Layout
 
 ```
