@@ -24,7 +24,7 @@ Write-up with all 68 scored submissions, public vs private:
 | Round 6 (09-14) | CoAtNet-2, stem frozen, warmup + cosine, lr 5e-5 | 0.912 | - |
 | O1 (10-21) | own CoAtNet-2 arms, 5-fold models | 0.918 | 0.903 |
 | O7 (10-22) | best own-only entry: three CoAtNet-2 arms, all refit on full data | 0.923 | 0.907 |
-| Team final (10-22) | team Knee_Okay's selected entry (public-notebook blend) | 0.958 | 0.942 (rank 917 / 6,425) |
+| Team final (10-22) | team Knee_Okay's selected entry (public-notebook blend) | 0.958 | 0.942 (top 15%) |
 | **L1** (late, 10-27) | one own CoAtNet-2 arm, 5 seeds, on the 7th-place team's public labels | 0.956 | **0.946** |
 | L2 (late, 10-27) | L1 + horizontal-flip TTA | 0.955 | 0.944 |
 | L3 (late, 10-28) | L1 + a ConvNeXt-Small arm on the same labels, rank blend, no TTA | 0.954 | 0.943 |
